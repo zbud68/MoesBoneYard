@@ -111,7 +111,7 @@ extension GameScene {
 	func evaluateComeOutRoll() {
 		var currentBet: TableBet!
 		var theChip: Chip!
-		for placedBet in placedBets {
+		for (_, placedBet) in placedBets {
 			currentBet = placedBet
 			for chip in currentBet.chipsWagered {
 				theChip = chip
@@ -185,7 +185,7 @@ extension GameScene {
 	func evaluatePointRoll() {
 		var currentBet: TableBet!
 		var theChip: Chip!
-		for placedBet in placedBets {
+		for (_, placedBet) in placedBets {
 			for chip in placedBet.chipsWagered {
 				theChip = chip
 			}
@@ -203,7 +203,7 @@ extension GameScene {
 		} else if points.contains(dieTotal){
 			handlePointRollBets()
 		}
-		for placedBet in placedBets {
+		for (_, placedBet) in placedBets {
 			currentBet = placedBet
 			for chip in currentBet.chipsWagered {
 				theChip = chip
@@ -296,9 +296,7 @@ extension GameScene {
 						chipTotal += theChip.value
 						chipTotal += Int(Double(theChip.value) * currentBet.odds) * 2
 						removeBet(betName: currentBet.name!)
-						if let idx = placedBets.firstIndex(where: { $0.name == currentBet.name! }) {
-							placedBets.remove(at: idx)
-						}
+						placedBets.removeValue(forKey: currentBet.name!)
 						currentBet.chipsWagered.removeAll()
 					} else {
 						processBet(bet: fieldBet)
@@ -328,23 +326,22 @@ extension GameScene {
 	}
 
 	func clearBetsButtonTouched() {
-		for placedBet in placedBets {
+		for (_, placedBet) in placedBets {
 			for chip in placedBet.chipsWagered {
 				chipTotal += chip.value
 			}
+			placedBet.removeAllChildren()
 		}
 		placedBets.removeAll()
 		resetPlacedBetPositions()
 	}
 
 	func removeBet(betName: String) {
-		for bet in placedBets where bet.name == betName {
+		if let bet = placedBets[betName] {
 			bet.removeAllChildren()
 			bet.chipsWagered.removeAll()
 		}
-		if let idx = placedBets.firstIndex(where: { $0.name == betName }) {
-			placedBets.remove(at: idx)
-		}
+		placedBets.removeValue(forKey: betName)
 	}
 
 	func removePointsBets() {
@@ -389,22 +386,11 @@ extension GameScene {
 				for bet in availableBets where bet.name == currentBet.name {
 					selectedBet = bet
 				}
-				placedBets.append(currentBet)
+				placedBets[currentBet.name!] = currentBet
 				moveChipToBetLocation(bet: currentBet, chip: theChip)
 			}
 		} else {
 			print("invalid bet")
-		}
-	}
-
-	func removePlacedBet(bet: TableBet) {
-		for placedBet in placedBets where placedBet.contains(touchLocation!) {
-			if let idx = placedBets.firstIndex(where: { $0 == placedBet }) {
-				placedBets.remove(at: idx)
-			}
-			placedBet.chipsWagered.removeLast()
-			var placedBetChildren = placedBet.children
-			placedBetChildren.removeLast()
 		}
 	}
 
@@ -513,7 +499,7 @@ extension GameScene {
 		case 4:
 			if passLineBet.chipsWagered.count > 0 {
 				fours.chipsWagered = passLineBet.chipsWagered
-				placedBets.append(fours)
+				placedBets[fours.name!] = fours
 			}
 			if comeBet.chipsWagered.count > 0 {
 				for chip in comeBet.chipsWagered {
@@ -526,7 +512,7 @@ extension GameScene {
 		case 5:
 			if passLineBet.chipsWagered.count > 0 {
 				fives.chipsWagered = passLineBet.chipsWagered
-				placedBets.append(fives)
+				placedBets[fives.name!] = fives
 			}
 			if comeBet.chipsWagered.count > 0 {
 				for chip in comeBet.chipsWagered {
@@ -539,7 +525,7 @@ extension GameScene {
 		case 6:
 			if passLineBet.chipsWagered.count > 0 {
 				sixes.chipsWagered = passLineBet.chipsWagered
-				placedBets.append(sixes)
+				placedBets[sixes.name!] = sixes
 			}
 			if comeBet.chipsWagered.count > 0 {
 				for chip in comeBet.chipsWagered {
@@ -552,7 +538,7 @@ extension GameScene {
 		case 8:
 			if passLineBet.chipsWagered.count > 0 {
 				eights.chipsWagered += passLineBet.chipsWagered
-				placedBets.append(eights)
+				placedBets[eights.name!] = eights
 			}
 			if comeBet.chipsWagered.count > 0 {
 				for chip in comeBet.chipsWagered {
@@ -565,7 +551,7 @@ extension GameScene {
 		case 9:
 			if passLineBet.chipsWagered.count > 0 {
 				nines.chipsWagered += passLineBet.chipsWagered
-				placedBets.append(nines)
+				placedBets[nines.name!] = nines
 			}
 			if comeBet.chipsWagered.count > 0 {
 				for chip in comeBet.chipsWagered {
@@ -578,7 +564,7 @@ extension GameScene {
 		case 10:
 			if passLineBet.chipsWagered.count > 0 {
 				tens.chipsWagered += passLineBet.chipsWagered
-				placedBets.append(tens)
+				placedBets[tens.name!] = tens
 			}
 			if comeBet.chipsWagered.count > 0 {
 				for chip in comeBet.chipsWagered {
@@ -679,17 +665,9 @@ extension GameScene {
 				chipTotal += chip.value
 				chipTotal += Int(Double(chip.value) * bet.odds)
 			}
-			removeBet(betName: bet.name!)
-			bet.removeAllChildren()
-			bet.chipsWagered.removeAll()
-			if let idx = placedBets.firstIndex(where: { $0.name == bet.name! }) {
-				placedBets.remove(at: idx)
+			if let betName = bet.name {
+				removeBet(betName: betName)
 			}
 		}
-	}
-
-	func calcCurrentRollResults() {
-		currentRollResults = (currentChipTotal - previousChipTotal)
-		previousChipTotal = currentChipTotal
 	}
 }

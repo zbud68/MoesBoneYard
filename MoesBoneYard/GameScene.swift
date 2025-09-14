@@ -55,12 +55,6 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 	}
 */
 	var totalAmountWonOrLostLabel: SKLabelNode = SKLabelNode(fontNamed: "Optima")
-	var currentRollResults: Int = 0 {
-		didSet {
-			totalAmountWonOrLostLabel.text = "Amount Won or Lost: \(totalChipsWonOrLost))"
-		}
-	}
-
 	var rollResult = RollResult.Push {
 		willSet {
 			switch newValue {
@@ -153,7 +147,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 	var craps3Bet: TableBet = TableBet()
 	var selectedBet: TableBet!
 	//PlacedBets is a Dictionary containing the BetName and the ChipValue placed
-	var placedBets: [TableBet] = []
+	var placedBets: [String: TableBet] = [:]
 	var singleRollBets: [TableBet] = []
 	var crapsRollBets: [TableBet] = []
 	var pointsBets: [TableBet] = []
@@ -169,7 +163,11 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 	var totalBetThisRoll: Int = Int(0)
 	var previousChipTotal: Int = Int(10000)
 	var currentChipTotal: Int = Int(10000)
-	var totalChipsWonOrLost: Int = Int(0)
+	var totalChipsWonOrLost: Int = Int(0) {
+		didSet {
+			totalAmountWonOrLostLabel.text = "Amount Won/Lost: \(totalChipsWonOrLost)"
+		}
+	}
 
 
 	//MARK: **********  Chip Variables  **********
@@ -291,6 +289,11 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 			}
 		}
 
+		wasEasterEggFound()
+		if easterEggFound {
+			removeEasterEggs()
+		}
+
 		switch nodeName {
 		case "RollButton":
 			print("Roll Button Touched")
@@ -329,13 +332,5 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 
 	override func update(_ currentTime: TimeInterval) {
         // Called before each frame is rendered
-		wasEasterEggFound()
-		if easterEggFound {
-			removeEasterEggs()
-		}
-		currentPointLabel.text = "Current Point: \(currentPoint)"
-		chipTotalLabel.text = "\(chipTotal)"
-		totalAmountWonOrLostLabel.text = "Amount Won/Lost: \(totalChipsWonOrLost)"
-		//chipsBetTotalLabel.text = "Current Point: \(thePoint)"
 	}
 }
